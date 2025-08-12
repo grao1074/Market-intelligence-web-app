@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Predictor App</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .search-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            width: 200px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: #3498db;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+        
+        .results-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .stock-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 5px;
+        }
+        
+        .prediction-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .prediction-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .confidence {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .success {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .market-data {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .market-data h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+        }
+        
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Tab System */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+            min-width: 120px;
+        }
+        
+        .tab.active {
+            background: #3498db;
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Authentication */
+        .auth-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .auth-form {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .auth-input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .auth-input:focus {
+            border-color: #3498db;
+        }
+        
+        .user-info {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Watchlist */
+        .watchlist-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .watchlist-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .watchlist-symbol {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .watchlist-price {
+            text-align: right;
+        }
+        
+        .watchlist-change {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+
+        /* Prediction Types */
+        .prediction-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .prediction-type {
+            background: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .prediction-type:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .prediction-type.selected {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+        
+        .prediction-type h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+        
+        .prediction-type p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Real-time Updates */
+        .realtime-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #27ae60;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Responsive Design */
+        /* Stock Card Styles */
+        .stock-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 400px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background-color: white;
+            text-align: left;
+        }
+        
+        .stock-card h3 {
+            margin-top: 0;
+            color: #34495e;
+        }
+        
+        .stock-card p {
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        /* Sentiment Styles */
+        .sentiment-positive { 
+            color: green; 
+            font-weight: bold; 
+        }
+        
+        .sentiment-negative { 
+            color: red; 
+            font-weight: bold; 
+        }
+        
+        .sentiment-neutral { 
+            color: gray; 
+        }
+        
+        .sentiment-initial_analysis { 
+            color: blue; 
+        }
+
+        @media (max-width: 768px) {
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-box, .auth-form {
+                flex-direction: column;
+            }
+            
+            .search-input, .auth-input {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                border-radius: 0;
+                min-width: auto;
+            }
+            
+            .tab:first-child {
+                border-radius: 10px 10px 0 0;
+            }
+            
+            .tab:last-child {
+                border-radius: 0 0 10px 10px;
+            }
+            
+            .prediction-types {
+                grid-template-columns: 1fr;
+            }
+            
+            .watchlist-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .remove-btn {
+                margin-left: 0;
+            }
+            
+            .stock-card {
+                width: 95%;
+                margin: 10px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 Stock Predictor App</h1>
+            <p>Get real-time stock data and AI-powered predictions</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Firebase Status Indicator -->
+            <div style="text-align: center; margin-bottom: 20px; padding: 10px; background: #f8f9fa; border-radius: 10px;">
+                <strong>Firebase Status:</strong> <span id="firebase-status">Connecting...</span>
+            </div>
+            
+            <!-- Authentication Section -->
+            <div class="auth-section" id="authSection">
+                <h2>🔐 User Authentication</h2>
+                <div id="loginForm" class="auth-form">
+                    <input type="email" id="email" class="auth-input" placeholder="Email" value="test@example.com">
+                    <input type="password" id="password" class="auth-input" placeholder="Password" value="password123">
+                    <button onclick="login()" class="btn btn-primary">Login</button>
+                    <button onclick="register()" class="btn btn-success">Register</button>
+                </div>
+                <div id="userInfo" class="user-info" style="display: none;">
+                    <p>Welcome, <span id="userEmail"></span>!</p>
+                    <button onclick="logout()" class="btn btn-primary">Logout</button>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('search')">🔍 Search & Predict</button>
+                <button class="tab" onclick="showTab('watchlist')">⭐ Watchlist</button>
+                <button class="tab" onclick="showTab('predictions')">🔮 Advanced Predictions</button>
+                <button class="tab" onclick="showTab('realtime')">⚡ Real-time Updates</button>
+                <button class="tab" onclick="showTab('database')">📋 Database</button>
+            </div>
+
+            <!-- Search & Predict Tab -->
+            <div id="searchTab" class="tab-content active">
+                <div class="search-section">
+                    <h2>Search for Stock Information</h2>
+                    <div class="search-box">
+                        <input type="text" id="stockSymbol" class="search-input" placeholder="Enter stock symbol (e.g., AAPL)" value="AAPL">
+                        <button onclick="getStockPrice()" class="btn btn-primary">Get Price</button>
+                        <button onclick="makePrediction()" class="btn btn-success">Get Prediction</button>
+                        <button onclick="addToWatchlist()" class="btn btn-primary">Add to Watchlist</button>
+                    </div>
+                    <div id="message"></div>
+                </div>
+                
+                <div class="results-section">
+                    <div class="card">
+                        <h3>📊 Current Stock Data</h3>
+                        <div id="stockData" class="loading">
+                            Enter a stock symbol to get current data
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>🔮 AI Prediction</h3>
+                        <div id="predictionData" class="loading">
+                            Click "Get Prediction" to see AI insights
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Watchlist Tab -->
+            <div id="watchlistTab" class="tab-content">
+                <div class="search-section">
+                    <h2>⭐ Your Watchlist</h2>
+                    <div class="search-box">
+                        <input type="text" id="watchlistSymbol" class="search-input" placeholder="Add stock to watchlist">
+                        <button onclick="addToWatchlistFromInput()" class="btn btn-primary">Add Stock</button>
+                        <button onclick="refreshWatchlist()" class="btn btn-success">Refresh All</button>
+                    </div>
+                </div>
+                <div id="watchlistContainer">
+                    <p>No stocks in watchlist yet. Add some stocks to get started!</p>
+                </div>
+            </div>
+
+            <!-- Advanced Predictions Tab -->
+            <div id="predictionsTab" class="tab-content">
+                <div class="search-section">
+                    <h2>🔮 Advanced Predictions</h2>
+                    <div class="search-box">
+                        <input type="text" id="predictionSymbol" class="search-input" placeholder="Enter stock symbol" value="AAPL">
+                        <select id="predictionType" class="search-input">
+                            <option value="price">Price Prediction</option>
+                            <option value="trend">Trend Analysis</option>
+                            <option value="volatility">Volatility Assessment</option>
+                        </select>
+                        <select id="predictionTimeframe" class="search-input">
+                            <option value="1day">1 Day</option>
+                            <option value="1week" selected>1 Week</option>
+                            <option value="1month">1 Month</option>
+                        </select>
+                        <button onclick="makeAdvancedPrediction()" class="btn btn-success">Get Advanced Prediction</button>
+                    </div>
+                </div>
+                <div id="advancedPredictionResult" class="card">
+                    <h3>Advanced Prediction Results</h3>
+                    <div class="loading">Select prediction type and click "Get Advanced Prediction"</div>
+                </div>
+            </div>
+
+            <!-- Real-time Updates Tab -->
+            <div id="realtimeTab" class="tab-content">
+                <div class="search-section">
+                    <h2>⚡ Real-time Updates <span class="realtime-indicator"></span></h2>
+                    <div class="search-box">
+                        <input type="text" id="realtimeSymbol" class="search-input" placeholder="Enter stock symbol" value="AAPL">
+                        <button onclick="startRealtimeUpdates()" class="btn btn-primary">Start Real-time</button>
+                        <button onclick="stopRealtimeUpdates()" class="btn btn-success">Stop Updates</button>
+                    </div>
+                </div>
+                <div id="realtimeContainer" class="card">
+                    <h3>Real-time Stock Data</h3>
+                    <div class="loading">Click "Start Real-time" to begin live updates</div>
+                </div>
+            </div>
+
+            <!-- Database Tab -->
+            <div id="databaseTab" class="tab-content">
+                <div class="market-data">
+                    <h3>📋 Market Data from Database</h3>
+                    <div id="market-data">
+                        <p>Loading market data...</p>
+                    </div>
+                </div>
+                
+                <!-- Live Market Data Cards -->
+                <div style="margin-top: 30px;">
+                    <h3>📊 Live Market Data & Insights</h3>
+                    
+                    <!-- Test Data Ingestion Button -->
+                    <div style="margin-bottom: 20px; text-align: center;">
+                        <button onclick="testDataForUI()" class="btn btn-primary" style="margin: 10px;">Create Test Data (GOOGL & TSLA)</button>
+                        <button onclick="testDataIngestion()" class="btn btn-secondary" style="margin: 10px;">Random Stock Data</button>
+                        <button onclick="testBatchIngestion()" class="btn btn-success" style="margin: 10px;">Batch Data (All Stocks)</button>
+                        <div id="ingestion-status" style="margin-top: 10px; font-size: 14px; color: #666;"></div>
+                    </div>
+                    
+                    <div class="stock-card">
+                        <h3>GOOGL</h3>
+                        <p>Price: $<span id="googl-price">Loading...</span></p>
+                        <p>Volume: <span id="googl-volume">Loading...</span></p>
+                        <p>Sentiment: <span id="googl-sentiment" class="sentiment-neutral">Loading...</span></p>
+                        <p>Key Takeaway: <span id="googl-takeaway">Loading...</span></p>
+                    </div>
+
+                    <div class="stock-card">
+                        <h3>TSLA</h3>
+                        <p>Price: $<span id="tsla-price">Loading...</span></p>
+                        <p>Volume: <span id="tsla-volume">Loading...</span></p>
+                        <p>Sentiment: <span id="tsla-sentiment" class="sentiment-neutral">Loading...</span></p>
+                        <p>Key Takeaway: <span id="tsla-takeaway">Loading...</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you want to use
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { collection, getDocs, addDoc, deleteDoc, doc, onSnapshot, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        // This is the object you copied from the Firebase Console
+        const firebaseConfig = {
+            apiKey: "AIzaSyCml7q2L5aotQPPLLdByK15-94wnd0CPak",
+            authDomain: "stock-predictor-afc77.firebaseapp.com",
+            projectId: "stock-predictor-afc77",
+            storageBucket: "stock-predictor-afc77.firebasestorage.app",
+            messagingSenderId: "995270617183",
+            appId: "1:995270617183:web:fafd8c0dc1aa20b4a853ea",
+            measurementId: "G-NZY9C375W7"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+
+        // Initialize Firebase services you plan to use
+        const db = getFirestore(app);
+        const functions = getFunctions(app);
+        const auth = getAuth(app);
+
+        // Make Firebase services available globally for testing
+        window.firebaseApp = app;
+        window.firestore = db;
+        window.functions = functions;
+        window.httpsCallable = httpsCallable;
+
+        // Test Data Ingestion Functions
+        window.testDataIngestion = async function() {
+            const statusDiv = document.getElementById('ingestion-status');
+            statusDiv.textContent = 'Triggering data ingestion...';
+            statusDiv.style.color = 'blue';
+            
+            try {
+                const response = await fetch('https://us-central1-stock-predictor-afc77.cloudfunctions.net/ingestMarketData');
+                const result = await response.text();
+                statusDiv.textContent = 'Data ingestion successful! ' + result;
+                statusDiv.style.color = 'green';
+                console.log('Data ingestion result:', result);
+            } catch (error) {
+                statusDiv.textContent = 'Data ingestion failed: ' + error.message;
+                statusDiv.style.color = 'red';
+                console.error('Data ingestion error:', error);
+            }
+        };
+
+        window.testDataForUI = async function() {
+            const statusDiv = document.getElementById('ingestion-status');
+            statusDiv.textContent = 'Creating test data for GOOGL and TSLA...';
+            statusDiv.style.color = 'blue';
+            
+            try {
+                const response = await fetch('https://us-central1-stock-predictor-afc77.cloudfunctions.net/testDataForUI');
+                const result = await response.text();
+                statusDiv.textContent = 'Test data created successfully! ' + result;
+                statusDiv.style.color = 'green';
+                console.log('Test data creation result:', result);
+            } catch (error) {
+                statusDiv.textContent = 'Test data creation failed: ' + error.message;
+                statusDiv.style.color = 'red';
+                console.error('Test data creation error:', error);
+            }
+        };
+
+        window.testBatchIngestion = async function() {
+            const statusDiv = document.getElementById('ingestion-status');
+            statusDiv.textContent = 'Triggering batch data ingestion...';
+            statusDiv.style.color = 'blue';
+            
+            try {
+                const response = await fetch('https://us-central1-stock-predictor-afc77.cloudfunctions.net/ingestBatchMarketData');
+                const result = await response.text();
+                statusDiv.textContent = 'Batch data ingestion successful! ' + result;
+                statusDiv.style.color = 'green';
+                console.log('Batch data ingestion result:', result);
+            } catch (error) {
+                statusDiv.textContent = 'Batch data ingestion failed: ' + error.message;
+                statusDiv.style.color = 'red';
+                console.error('Batch data ingestion error:', error);
+            }
+        };
+
+        console.log('Firebase initialized successfully!');
+        console.log('Available services:', { app, db, functions, auth });
+
+        // Test Firebase connection
+        if (app) {
+            console.log('✅ Firebase app initialized successfully');
+            const statusDiv = document.getElementById('firebase-status');
+            if (statusDiv) {
+                statusDiv.textContent = 'Firebase is connected! Project ID: ' + firebaseConfig.projectId;
+                statusDiv.style.color = 'green';
+            }
+        } else {
+            console.log('❌ Firebase app initialization failed');
+            const statusDiv = document.getElementById('firebase-status');
+            if (statusDiv) {
+                statusDiv.textContent = 'Firebase failed to connect.';
+                statusDiv.style.color = 'red';
+            }
+        }
+
+        // Global variables
+        let currentStockData = null;
+        let currentUser = null;
+        let watchlist = [];
+        let realtimeInterval = null;
+        let realtimeSymbol = null;
+
+        // Function to show messages
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Authentication functions
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                showMessage('Login successful!', 'success');
+            } catch (error) {
+                showMessage('Login failed: ' + error.message, 'error');
+            }
+        }
+
+        async function register() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                showMessage('Registration successful!', 'success');
+            } catch (error) {
+                showMessage('Registration failed: ' + error.message, 'error');
+            }
+        }
+
+        async function logout() {
+            try {
+                await signOut(auth);
+                showMessage('Logout successful!', 'success');
+            } catch (error) {
+                showMessage('Logout failed: ' + error.message, 'error');
+            }
+        }
+
+        // Auth state listener
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            const loginForm = document.getElementById('loginForm');
+            const userInfo = document.getElementById('userInfo');
+            const userEmail = document.getElementById('userEmail');
+            
+            if (user) {
+                loginForm.style.display = 'none';
+                userInfo.style.display = 'block';
+                userEmail.textContent = user.email;
+                loadWatchlist();
+            } else {
+                loginForm.style.display = 'flex';
+                userInfo.style.display = 'none';
+                watchlist = [];
+                updateWatchlistDisplay();
+            }
+        });
+
+        // Watchlist functions
+        async function addToWatchlist() {
+            if (!currentUser) {
+                showMessage('Please login to use watchlist', 'error');
+                return;
+            }
+            
+            const symbol = document.getElementById('stockSymbol').value.trim().toUpperCase();
+            if (!symbol) {
+                showMessage('Please enter a stock symbol', 'error');
+                return;
+            }
+            
+            try {
+                await addDoc(collection(db, 'watchlist'), {
+                    userId: currentUser.uid,
+                    symbol: symbol,
+                    addedAt: new Date()
+                });
+                showMessage(`${symbol} added to watchlist!`, 'success');
+            } catch (error) {
+                showMessage('Failed to add to watchlist: ' + error.message, 'error');
+            }
+        }
+
+        async function addToWatchlistFromInput() {
+            if (!currentUser) {
+                showMessage('Please login to use watchlist', 'error');
+                return;
+            }
+            
+            const symbol = document.getElementById('watchlistSymbol').value.trim().toUpperCase();
+            if (!symbol) {
+                showMessage('Please enter a stock symbol', 'error');
+                return;
+            }
+            
+            try {
+                await addDoc(collection(db, 'watchlist'), {
+                    userId: currentUser.uid,
+                    symbol: symbol,
+                    addedAt: new Date()
+                });
+                document.getElementById('watchlistSymbol').value = '';
+                showMessage(`${symbol} added to watchlist!`, 'success');
+            } catch (error) {
+                showMessage('Failed to add to watchlist: ' + error.message, 'error');
+            }
+        }
+
+        async function removeFromWatchlist(docId) {
+            try {
+                await deleteDoc(doc(db, 'watchlist', docId));
+                showMessage('Stock removed from watchlist', 'success');
+            } catch (error) {
+                showMessage('Failed to remove from watchlist: ' + error.message, 'error');
+            }
+        }
+
+        async function loadWatchlist() {
+            if (!currentUser) return;
+            
+            try {
+                const q = query(
+                    collection(db, 'watchlist'),
+                    where('userId', '==', currentUser.uid),
+                    orderBy('addedAt', 'desc')
+                );
+                
+                onSnapshot(q, (snapshot) => {
+                    watchlist = [];
+                    snapshot.forEach((doc) => {
+                        watchlist.push({
+                            id: doc.id,
+                            ...doc.data()
+                        });
+                    });
+                    updateWatchlistDisplay();
+                });
+            } catch (error) {
+                console.error('Error loading watchlist:', error);
+            }
+        }
+
+        function updateWatchlistDisplay() {
+            const container = document.getElementById('watchlistContainer');
+            
+            if (watchlist.length === 0) {
+                container.innerHTML = '<p>No stocks in watchlist yet. Add some stocks to get started!</p>';
+                return;
+            }
+            
+            let html = '';
+            watchlist.forEach((item) => {
+                html += `
+                    <div class="watchlist-item">
+                        <div>
+                            <div class="watchlist-symbol">${item.symbol}</div>
+                            <div class="watchlist-change">Added: ${item.addedAt.toDate().toLocaleDateString()}</div>
+                        </div>
+                        <div class="watchlist-price">
+                            <button onclick="getStockPriceForSymbol('${item.symbol}')" class="btn btn-primary">Get Price</button>
+                            <button onclick="removeFromWatchlist('${item.id}')" class="remove-btn">×</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        async function refreshWatchlist() {
+            if (!currentUser) {
+                showMessage('Please login to use watchlist', 'error');
+                return;
+            }
+            
+            showMessage('Refreshing watchlist...', 'success');
+            await loadWatchlist();
+        }
+
+        async function getStockPriceForSymbol(symbol) {
+            try {
+                const getStockPriceFunction = httpsCallable(functions, 'getStockPrice');
+                const result = await getStockPriceFunction({ symbol });
+                
+                if (result.data.success) {
+                    showMessage(`${symbol}: $${result.data.data.price}`, 'success');
+                } else {
+                    showMessage(result.data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error getting stock price: ' + error.message, 'error');
+            }
+        }
+
+        // Advanced predictions
+        async function makeAdvancedPrediction() {
+            const symbol = document.getElementById('predictionSymbol').value.trim().toUpperCase();
+            const predictionType = document.getElementById('predictionType').value;
+            const timeframe = document.getElementById('predictionTimeframe').value;
+            
+            if (!symbol) {
+                showMessage('Please enter a stock symbol', 'error');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('advancedPredictionResult');
+            resultDiv.innerHTML = '<div class="loading">Generating advanced prediction...</div>';
+            
+            try {
+                const makePredictionFunction = httpsCallable(functions, 'makePrediction');
+                const result = await makePredictionFunction({ 
+                    symbol, 
+                    predictionType, 
+                    timeframe 
+                });
+                
+                if (result.data.success) {
+                    displayAdvancedPrediction(result.data.data, predictionType);
+                } else {
+                    resultDiv.innerHTML = `<div class="error">${result.data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function displayAdvancedPrediction(data, predictionType) {
+            const resultDiv = document.getElementById('advancedPredictionResult');
+            const confidence = Math.round(data.confidence * 100);
+            const confidenceColor = confidence > 70 ? '#27ae60' : confidence > 50 ? '#f39c12' : '#e74c3c';
+            
+            let predictionDisplay = '';
+            
+            switch (predictionType) {
+                case 'price':
+                    predictionDisplay = `$${parseFloat(data.predictedValue).toFixed(2)}`;
+                    break;
+                case 'trend':
+                    predictionDisplay = data.predictedValue.toUpperCase();
+                    break;
+                case 'volatility':
+                    predictionDisplay = data.predictedValue.toUpperCase();
+                    break;
+            }
+            
+            resultDiv.innerHTML = `
+                <h3>Advanced Prediction Results</h3>
+                <div class="prediction-result">
+                    <div style="font-size: 1.2em; margin-bottom: 10px;">
+                        ${data.symbol} - ${predictionType.toUpperCase()} - ${data.timeframe}
+                    </div>
+                    <div class="prediction-value">${predictionDisplay}</div>
+                    <div class="confidence">
+                        Confidence: <span style="color: ${confidenceColor}; font-weight: bold;">${confidence}%</span>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>Analysis:</h4>
+                    <ul style="text-align: left; padding-left: 20px;">
+                        ${data.reasoning.map(reason => `<li>${reason}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Real-time updates
+        function startRealtimeUpdates() {
+            const symbol = document.getElementById('realtimeSymbol').value.trim().toUpperCase();
+            if (!symbol) {
+                showMessage('Please enter a stock symbol', 'error');
+                return;
+            }
+            
+            if (realtimeInterval) {
+                stopRealtimeUpdates();
+            }
+            
+            realtimeSymbol = symbol;
+            const container = document.getElementById('realtimeContainer');
+            container.innerHTML = '<h3>Real-time Stock Data</h3><div class="loading">Starting real-time updates...</div>';
+            
+            // Start real-time updates every 10 seconds
+            realtimeInterval = setInterval(async () => {
+                try {
+                    const getStockPriceFunction = httpsCallable(functions, 'getStockPrice');
+                    const result = await getStockPriceFunction({ symbol });
+                    
+                    if (result.data.success) {
+                        const data = result.data.data;
+                        const changeColor = parseFloat(data.change) >= 0 ? '#27ae60' : '#e74c3c';
+                        const changeIcon = parseFloat(data.change) >= 0 ? '📈' : '📉';
+                        
+                        container.innerHTML = `
+                            <h3>Real-time Stock Data - ${symbol}</h3>
+                            <div class="stock-info">
+                                <div class="info-item">
+                                    <div class="info-label">Price</div>
+                                    <div class="info-value">$${parseFloat(data.price).toFixed(2)}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Change</div>
+                                    <div class="info-value" style="color: ${changeColor}">
+                                        ${changeIcon} ${parseFloat(data.change).toFixed(2)}
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Volume</div>
+                                    <div class="info-value">${parseInt(data.volume).toLocaleString()}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Last Updated</div>
+                                    <div class="info-value">${new Date().toLocaleTimeString()}</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Real-time update error:', error);
+                }
+            }, 10000);
+            
+            showMessage(`Started real-time updates for ${symbol}`, 'success');
+        }
+
+        function stopRealtimeUpdates() {
+            if (realtimeInterval) {
+                clearInterval(realtimeInterval);
+                realtimeInterval = null;
+                realtimeSymbol = null;
+                const container = document.getElementById('realtimeContainer');
+                container.innerHTML = '<h3>Real-time Stock Data</h3><div class="loading">Click "Start Real-time" to begin live updates</div>';
+                showMessage('Real-time updates stopped', 'success');
+            }
+        }
+
+        // Function to get stock price using Firebase Functions
+        async function getStockPrice() {
+            const symbol = document.getElementById('stockSymbol').value.trim().toUpperCase();
+            if (!symbol) {
+                showMessage('Please enter a stock symbol', 'error');
+                return;
+            }
+
+            const stockDataDiv = document.getElementById('stockData');
+            stockDataDiv.innerHTML = '<div class="loading">Loading stock data...</div>';
+
+            try {
+                const getStockPriceFunction = httpsCallable(functions, 'getStockPrice');
+                const result = await getStockPriceFunction({ symbol });
+                
+                if (result.data.success) {
+                    currentStockData = result.data.data;
+                    displayStockData(currentStockData);
+                    showMessage(`Successfully retrieved data for ${symbol}`, 'success');
+                } else {
+                    showMessage(result.data.error, 'error');
+                    stockDataDiv.innerHTML = '<div class="error">Failed to load stock data</div>';
+                }
+            } catch (error) {
+                console.error('Error calling getStockPrice:', error);
+                showMessage('Error connecting to server. Please try again.', 'error');
+                stockDataDiv.innerHTML = '<div class="error">Connection error</div>';
+            }
+        }
+
+        // Function to display stock data
+        function displayStockData(data) {
+            const stockDataDiv = document.getElementById('stockData');
+            const changeColor = parseFloat(data.change) >= 0 ? '#27ae60' : '#e74c3c';
+            const changeIcon = parseFloat(data.change) >= 0 ? '📈' : '📉';
+
+            stockDataDiv.innerHTML = `
+                <div class="stock-info">
+                    <div class="info-item">
+                        <div class="info-label">Symbol</div>
+                        <div class="info-value">${data.symbol}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Price</div>
+                        <div class="info-value">$${parseFloat(data.price).toFixed(2)}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Change</div>
+                        <div class="info-value" style="color: ${changeColor}">
+                            ${changeIcon} ${parseFloat(data.change).toFixed(2)}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Volume</div>
+                        <div class="info-value">${parseInt(data.volume).toLocaleString()}</div>
+                    </div>
+                </div>
+                <div style="text-align: center; color: #666; font-size: 0.9em;">
+                    Last updated: ${new Date(data.lastUpdated).toLocaleString()}
+                </div>
+            `;
+        }
+
+        // Function to make prediction
+        async function makePrediction() {
+            const symbol = document.getElementById('stockSymbol').value.trim().toUpperCase();
+            if (!symbol) {
+                showMessage('Please enter a stock symbol', 'error');
+                return;
+            }
+
+            const predictionDiv = document.getElementById('predictionData');
+            predictionDiv.innerHTML = '<div class="loading">Generating AI prediction...</div>';
+
+            try {
+                const makePredictionFunction = httpsCallable(functions, 'makePrediction');
+                const result = await makePredictionFunction({ 
+                    symbol, 
+                    predictionType: 'price', 
+                    timeframe: '1week' 
+                });
+                
+                if (result.data.success) {
+                    displayPrediction(result.data.data);
+                    showMessage(`Prediction generated for ${symbol}`, 'success');
+                } else {
+                    showMessage(result.data.error, 'error');
+                    predictionDiv.innerHTML = '<div class="error">Failed to generate prediction</div>';
+                }
+            } catch (error) {
+                console.error('Error calling makePrediction:', error);
+                showMessage('Error connecting to server. Please try again.', 'error');
+                predictionDiv.innerHTML = '<div class="error">Connection error</div>';
+            }
+        }
+
+        // Function to display prediction
+        function displayPrediction(data) {
+            const predictionDiv = document.getElementById('predictionData');
+            const confidence = Math.round(data.confidence * 100);
+            const confidenceColor = confidence > 70 ? '#27ae60' : confidence > 50 ? '#f39c12' : '#e74c3c';
+
+            predictionDiv.innerHTML = `
+                <div class="prediction-result">
+                    <div style="font-size: 1.2em; margin-bottom: 10px;">${data.symbol} - ${data.timeframe}</div>
+                    <div class="prediction-value">$${parseFloat(data.predictedValue).toFixed(2)}</div>
+                    <div class="confidence">
+                        Confidence: <span style="color: ${confidenceColor}; font-weight: bold;">${confidence}%</span>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>Analysis:</h4>
+                    <ul style="text-align: left; padding-left: 20px;">
+                        ${data.reasoning.map(reason => `<li>${reason}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Function to get market data from Firestore
+        async function getMarketData() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "market_data"));
+                console.log('Market data retrieved:');
+                
+                const dataContainer = document.getElementById('market-data');
+                if (dataContainer) {
+                    if (querySnapshot.empty) {
+                        dataContainer.innerHTML = '<p>No market data available yet. Add some data to see it here!</p>';
+                    } else {
+                        let html = '';
+                        querySnapshot.forEach((doc) => {
+                            const data = doc.data();
+                            html += `
+                                <div class="data-item">
+                                    <span><strong>${doc.id}</strong></span>
+                                    <span>${JSON.stringify(data)}</span>
+                                </div>
+                            `;
+                        });
+                        dataContainer.innerHTML = html;
+                    }
+                }
+            } catch (error) {
+                console.error('Error getting market data:', error);
+                const dataContainer = document.getElementById('market-data');
+                if (dataContainer) {
+                    dataContainer.innerHTML = '<p class="error">Error loading market data</p>';
+                }
+            }
+        }
+
+        // Add event listeners
+        document.getElementById('stockSymbol').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                getStockPrice();
+            }
+        });
+
+        // Call the function when page loads
+        getMarketData();
+
+        // Make functions available globally for testing
+        window.getStockPrice = getStockPrice;
+        window.makePrediction = makePrediction;
+        window.getMarketData = getMarketData;
+        window.showTab = showTab;
+        window.login = login;
+        window.register = register;
+        window.logout = logout;
+        window.addToWatchlist = addToWatchlist;
+        window.addToWatchlistFromInput = addToWatchlistFromInput;
+        window.removeFromWatchlist = removeFromWatchlist;
+        window.refreshWatchlist = refreshWatchlist;
+        window.getStockPriceForSymbol = getStockPriceForSymbol;
+        window.makeAdvancedPrediction = makeAdvancedPrediction;
+        window.startRealtimeUpdates = startRealtimeUpdates;
+        window.stopRealtimeUpdates = stopRealtimeUpdates;
+    </script>
+    
+    <!-- Include the main.js file for real-time listeners -->
+    <script type="module" src="main.js"></script>
+</body>
+</html>

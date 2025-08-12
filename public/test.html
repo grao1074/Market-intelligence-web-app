@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Firebase Test Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .data-display { background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Firebase Connection Test</h1>
+    
+    <div id="firebase-status" class="status info">Testing Firebase connection...</div>
+    
+    <div>
+        <button onclick="testConnection()">Test Firebase Connection</button>
+        <button onclick="createTestData()">Create Test Data</button>
+        <button onclick="checkData()">Check Data in Firestore</button>
+    </div>
+    
+    <div id="results" class="data-display">
+        <h3>Test Results:</h3>
+        <div id="connection-result">Click "Test Firebase Connection" to start</div>
+        <div id="data-result"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCml7q2L5aotQPPLLdByK15-94wnd0CPak",
+            authDomain: "stock-predictor-afc77.firebaseapp.com",
+            projectId: "stock-predictor-afc77",
+            storageBucket: "stock-predictor-afc77.firebasestorage.app",
+            messagingSenderId: "995270617183",
+            appId: "1:995270617183:web:fafd8c0dc1aa20b4a853ea",
+            measurementId: "G-NZY9C375W7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.testConnection = function() {
+            const statusDiv = document.getElementById('firebase-status');
+            const resultDiv = document.getElementById('connection-result');
+            
+            if (app) {
+                statusDiv.textContent = '✅ Firebase connected successfully!';
+                statusDiv.className = 'status success';
+                resultDiv.innerHTML = `
+                    <p><strong>Firebase Status:</strong> Connected</p>
+                    <p><strong>Project ID:</strong> ${firebaseConfig.projectId}</p>
+                    <p><strong>App ID:</strong> ${firebaseConfig.appId}</p>
+                `;
+            } else {
+                statusDiv.textContent = '❌ Firebase connection failed!';
+                statusDiv.className = 'status error';
+                resultDiv.innerHTML = '<p><strong>Error:</strong> Could not initialize Firebase</p>';
+            }
+        };
+
+        window.createTestData = async function() {
+            const resultDiv = document.getElementById('data-result');
+            resultDiv.innerHTML = '<p>Creating test data...</p>';
+            
+            try {
+                const response = await fetch('https://testdataforui-32jgof52zq-uc.a.run.app');
+                const result = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p><strong>Test Data Creation:</strong> ✅ Success</p>
+                    <p><strong>Message:</strong> ${result.message}</p>
+                    <p><strong>Results:</strong></p>
+                    <ul>
+                        ${result.results.map(r => `<li>${r.symbol}: $${r.price}</li>`).join('')}
+                    </ul>
+                    <p><strong>Verification:</strong></p>
+                    <ul>
+                        <li>GOOGL exists: ${result.verification.googlExists ? '✅ Yes' : '❌ No'}</li>
+                        <li>TSLA exists: ${result.verification.tslaExists ? '✅ Yes' : '❌ No'}</li>
+                    </ul>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<p><strong>Error:</strong> ${error.message}</p>`;
+            }
+        };
+
+        window.checkData = async function() {
+            const resultDiv = document.getElementById('data-result');
+            resultDiv.innerHTML = '<p>Checking data in Firestore...</p>';
+            
+            try {
+                // Check GOOGL data
+                const googlDoc = await getDoc(doc(db, 'marketData', 'GOOGL'));
+                const tslaDoc = await getDoc(doc(db, 'marketData', 'TSLA'));
+                
+                let html = '<p><strong>Firestore Data Check:</strong></p>';
+                
+                if (googlDoc.exists()) {
+                    const googlData = googlDoc.data();
+                    html += `<p><strong>GOOGL:</strong> $${googlData.price} (Volume: ${googlData.volume?.toLocaleString()})</p>`;
+                } else {
+                    html += '<p><strong>GOOGL:</strong> ❌ No data found</p>';
+                }
+                
+                if (tslaDoc.exists()) {
+                    const tslaData = tslaDoc.data();
+                    html += `<p><strong>TSLA:</strong> $${tslaData.price} (Volume: ${tslaData.volume?.toLocaleString()})</p>`;
+                } else {
+                    html += '<p><strong>TSLA:</strong> ❌ No data found</p>';
+                }
+                
+                resultDiv.innerHTML = html;
+            } catch (error) {
+                resultDiv.innerHTML = `<p><strong>Error checking data:</strong> ${error.message}</p>`;
+            }
+        };
+
+        // Auto-test connection on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            testConnection();
+        });
+    </script>
+</body>
+</html>
